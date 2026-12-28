@@ -1,0 +1,128 @@
+{
+  "rows": {
+    "train": 43942,
+    "valid": 10671,
+    "test": 17346
+  },
+  "no_show_rate": {
+    "train": 0.2963906968276364,
+    "valid": 0.28010495736107205,
+    "test": 0.25994465582843307
+  },
+  "validation": {
+    "longest wait first (rule)": {
+      "roc_auc": 0.5450692502727827,
+      "pr_auc": 0.29840347926478894,
+      "called": 2134,
+      "no_shows_reached": 651,
+      "precision": 0.30506091846298033,
+      "recall": 0.21779859484777517,
+      "lift": 1.0890950354360867
+    },
+    "logistic regression": {
+      "roc_auc": 0.6124124828441071,
+      "pr_auc": 0.3774593698432635,
+      "brier": 0.19590638245314748,
+      "called": 2134,
+      "no_shows_reached": 845,
+      "precision": 0.3959700093720712,
+      "recall": 0.2827032452325192,
+      "lift": 1.4136487019101278
+    },
+    "lightgbm": {
+      "roc_auc": 0.6116007544455505,
+      "pr_auc": 0.3664918632478244,
+      "brier": 0.19734527333353757,
+      "called": 2134,
+      "no_shows_reached": 831,
+      "precision": 0.38940955951265227,
+      "recall": 0.2780194044831047,
+      "lift": 1.390227303298599
+    },
+    "lightgbm + sensitive columns": {
+      "roc_auc": 0.616019760557434,
+      "pr_auc": 0.36801103728148155,
+      "brier": 0.19700158482323782,
+      "called": 2134,
+      "no_shows_reached": 837,
+      "precision": 0.3922211808809747,
+      "recall": 0.28002676480428235,
+      "lift": 1.4002650455606829
+    }
+  },
+  "chosen_model": "logistic regression",
+  "test": {
+    "logistic regression": {
+      "roc_auc": 0.6052163026132825,
+      "pr_auc": 0.34031384661304215,
+      "brier": 0.1881165279614921,
+      "called": 3469,
+      "no_shows_reached": 1299,
+      "precision": 0.3744594984145287,
+      "recall": 0.2880904856952761,
+      "lift": 1.4405354756039952,
+      "roc_auc_95ci": [
+        0.5955416158275438,
+        0.6132975728673341
+      ],
+      "mean_prediction": 0.28192334423192006
+    },
+    "longest wait first (rule)": {
+      "roc_auc": 0.5494546641096729,
+      "pr_auc": 0.2899190852746313,
+      "called": 3469,
+      "no_shows_reached": 1044,
+      "precision": 0.30095128279042954,
+      "recall": 0.2315369261477046,
+      "lift": 1.157751375312218
+    },
+    "random calls": {
+      "precision": 0.25994465582843307,
+      "recall": 0.2
+    }
+  },
+  "groups": {
+    "women": {
+      "rows": 11606,
+      "no_show_rate": 0.2569360675512666,
+      "mean_prediction": 0.281295667066597,
+      "roc_auc": 0.6063264248446771
+    },
+    "men": {
+      "rows": 5740,
+      "no_show_rate": 0.2660278745644599,
+      "mean_prediction": 0.283192476841805,
+      "roc_auc": 0.6025712349790175
+    },
+    "age 0-17": {
+      "rows": 3840,
+      "no_show_rate": 0.29401041666666666,
+      "mean_prediction": 0.3212898797281825,
+      "roc_auc": 0.5699059600048224
+    },
+    "age 18-59": {
+      "rows": 9734,
+      "no_show_rate": 0.2761454694883912,
+      "mean_prediction": 0.29482454700455274,
+      "roc_auc": 0.5962603687249097
+    },
+    "age 60+": {
+      "rows": 3772,
+      "no_show_rate": 0.18345705196182396,
+      "mean_prediction": 0.20855436117400528,
+      "roc_auc": 0.5660561800915846
+    },
+    "on welfare": {
+      "rows": 1537,
+      "no_show_rate": 0.313597918022121,
+      "mean_prediction": 0.30818833346273533,
+      "roc_auc": 0.6241529173467583
+    },
+    "not on welfare": {
+      "rows": 15809,
+      "no_show_rate": 0.2547283193117844,
+      "mean_prediction": 0.27936978053733064,
+      "roc_auc": 0.6014247552497134
+    }
+  }
+}
