@@ -1,0 +1,1 @@
+"""Dashboard texts and style."""

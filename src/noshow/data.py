@@ -1,4 +1,5 @@
 """Download, validate and clean the raw appointments file."""
+
 from __future__ import annotations
 
 import hashlib
@@ -11,10 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "appointments.csv"
 MD5 = "cc55525de6e2b615aeba50095e8aaa95"
 # Public mirror of the Kaggle file, checked against the hash above.
-URL = (
-    "https://raw.githubusercontent.com/polejowska/mappshow-ml-xai/"
-    "HEAD/data/KaggleV2-May-2016.csv"
-)
+URL = "https://raw.githubusercontent.com/polejowska/mappshow-ml-xai/HEAD/data/KaggleV2-May-2016.csv"
 
 RENAME = {
     "PatientId": "patient_id",

@@ -3,6 +3,7 @@
 Run:  python -m noshow.db                     load, clean and build features
       python -m noshow.db sms_effect          run one query from sql/analysis
 """
+
 from __future__ import annotations
 
 import os
@@ -32,7 +33,7 @@ def query(conn: psycopg.Connection, sql: str) -> pd.DataFrame:
 
 
 def load_raw(conn: psycopg.Connection) -> None:
-    """Copy the CSV into raw_appointments. COPY is far faster than one INSERT per row."""
+    """Copy the CSV into raw_appointments, everything as text."""
     run_file(conn, "01_raw.sql")
     raw = pd.read_csv(download(), dtype=str).rename(columns=RENAME)[list(RENAME.values())]
     columns = ", ".join(raw.columns)
@@ -42,7 +43,7 @@ def load_raw(conn: psycopg.Connection) -> None:
 
 
 def build(conn: psycopg.Connection) -> None:
-    """Run the whole load in one transaction: either everything works or nothing changes."""
+    """Load everything in one transaction, so a failure changes nothing."""
     with conn.transaction():
         load_raw(conn)
         run_file(conn, "02_clean.sql")

@@ -1,4 +1,5 @@
 """Record every training run in MLflow and keep the best model in the registry."""
+
 from __future__ import annotations
 
 import logging
@@ -54,11 +55,12 @@ def champion_score() -> float | None:
     return float(version.tags["valid_pr_auc"])
 
 
-def log_final(name: str, model, example, params: dict, valid: dict, test: dict, tags: dict) -> tuple[int, bool]:
+def log_final(
+    name: str, model, example, params: dict, valid: dict, test: dict, tags: dict
+) -> tuple[int, bool]:
     """Save the final model as a new version. Return its number and whether it was promoted.
 
-    The decision uses validation data. Deciding on the test week would slowly
-    turn it into training data.
+    The decision uses validation scores only, never the test week.
     """
     before = champion_score()
     example = example.astype(float)  # accepts missing values later

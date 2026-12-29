@@ -1,4 +1,5 @@
 """The registry must only promote a model that is clearly better."""
+
 import numpy as np
 import pandas as pd
 import pytest

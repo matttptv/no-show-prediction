@@ -12,26 +12,48 @@ def raw(rows):
     base = dict.fromkeys(RENAME, 0) | {"Gender": "F", "Neighbourhood": "CENTRO"}
     return pd.DataFrame(
         [
-            base | {"PatientId": p, "AppointmentID": i, "ScheduledDay": f"{b}T10:00:00Z", "AppointmentDay": f"{d}T00:00:00Z", "Age": a, "No-show": n}
+            base
+            | {
+                "PatientId": p,
+                "AppointmentID": i,
+                "ScheduledDay": f"{b}T10:00:00Z",
+                "AppointmentDay": f"{d}T00:00:00Z",
+                "Age": a,
+                "No-show": n,
+            }
             for i, (p, b, d, a, n) in enumerate(rows)
         ]
     )
 
 
 def test_clean_drops_impossible_rows():
-    df = clean(raw([(1, "2016-05-02", "2016-05-01", 30, "No"), (2, "2016-05-01", "2016-05-02", -1, "No"), (3, "2016-05-01", "2016-05-04", 30, "Yes")]))
+    df = clean(
+        raw(
+            [
+                (1, "2016-05-02", "2016-05-01", 30, "No"),
+                (2, "2016-05-01", "2016-05-02", -1, "No"),
+                (3, "2016-05-01", "2016-05-04", 30, "Yes"),
+            ]
+        )
+    )
     assert len(df) == 1
     assert df.loc[0, "lead_days"] == 3 and df.loc[0, "no_show"] == 1
 
 
 def test_history_only_uses_earlier_days():
-    df = build(clean(raw([
-        (1, "2016-05-01", "2016-05-02", 30, "Yes"),
-        (1, "2016-05-01", "2016-05-03", 30, "No"),
-        (1, "2016-05-01", "2016-05-03", 30, "Yes"),
-        (1, "2016-05-01", "2016-05-04", 30, "No"),
-        (2, "2016-05-01", "2016-05-05", 30, "No"),
-    ])))
+    df = build(
+        clean(
+            raw(
+                [
+                    (1, "2016-05-01", "2016-05-02", 30, "Yes"),
+                    (1, "2016-05-01", "2016-05-03", 30, "No"),
+                    (1, "2016-05-01", "2016-05-03", 30, "Yes"),
+                    (1, "2016-05-01", "2016-05-04", 30, "No"),
+                    (2, "2016-05-01", "2016-05-05", 30, "No"),
+                ]
+            )
+        )
+    )
     assert df["past_visits"].tolist() == [0, 1, 1, 3, 0]
     assert df["past_no_shows"].tolist() == [0, 1, 1, 2, 0]
 
