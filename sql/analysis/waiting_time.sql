@@ -2,9 +2,9 @@
 SELECT
     CASE
         WHEN lead_days = 0   THEN '0. same day'
-        WHEN lead_days <= 7  THEN '1. up to 1 week'
-        WHEN lead_days <= 14 THEN '2. 1 to 2 weeks'
-        WHEN lead_days <= 30 THEN '3. 2 to 4 weeks'
+        WHEN lead_days <= 7  THEN '1. 1 to 7 days'
+        WHEN lead_days <= 14 THEN '2. 8 to 14 days'
+        WHEN lead_days <= 30 THEN '3. 15 to 30 days'
         ELSE                      '4. over 30 days'
     END                              AS waiting_time,
     count(*)                         AS visits,

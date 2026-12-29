@@ -9,7 +9,7 @@ WITH daily AS (
     GROUP BY patient_id, day
 ),
 history AS (
-    -- "1 PRECEDING" leaves the current day out. Without it the model would see the answer.
+    -- 1 PRECEDING leaves the current day out, otherwise the outcome would leak.
     SELECT
         patient_id,
         day,

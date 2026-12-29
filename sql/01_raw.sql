@@ -1,4 +1,4 @@
--- The file exactly as it arrived. Everything is text, so nothing is lost or guessed.
+-- The file as it arrived, all columns as text.
 DROP TABLE IF EXISTS raw_appointments CASCADE;
 
 CREATE TABLE raw_appointments (

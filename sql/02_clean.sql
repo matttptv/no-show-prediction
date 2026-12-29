@@ -1,4 +1,4 @@
--- Typed and validated visits. The constraints stop bad data from coming back.
+-- Typed visits, with constraints against impossible rows.
 DROP TABLE IF EXISTS appointments CASCADE;
 
 CREATE TABLE appointments (

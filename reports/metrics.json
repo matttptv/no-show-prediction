@@ -19,6 +19,15 @@
       "recall": 0.21779859484777517,
       "lift": 1.0890950354360867
     },
+    "most past no-shows first (rule)": {
+      "roc_auc": 0.5419734592229131,
+      "pr_auc": 0.3175314165501315,
+      "called": 2134,
+      "no_shows_reached": 751,
+      "precision": 0.351921274601687,
+      "recall": 0.25125460020073603,
+      "lift": 1.2563907398041492
+    },
     "logistic regression": {
       "roc_auc": 0.6124124828441071,
       "pr_auc": 0.3774593698432635,
@@ -54,7 +63,7 @@
   "test": {
     "logistic regression": {
       "roc_auc": 0.6052163026132825,
-      "pr_auc": 0.34031384661304215,
+      "pr_auc": 0.3403138466130422,
       "brier": 0.1881165279614921,
       "called": 3469,
       "no_shows_reached": 1299,
@@ -76,6 +85,15 @@
       "recall": 0.2315369261477046,
       "lift": 1.157751375312218
     },
+    "most past no-shows first (rule)": {
+      "roc_auc": 0.5374781324629699,
+      "pr_auc": 0.28907597220280434,
+      "called": 3469,
+      "no_shows_reached": 1105,
+      "precision": 0.318535601037763,
+      "recall": 0.24506542470614326,
+      "lift": 1.225397767931035
+    },
     "random calls": {
       "precision": 0.25994465582843307,
       "recall": 0.2
@@ -85,7 +103,7 @@
     "women": {
       "rows": 11606,
       "no_show_rate": 0.2569360675512666,
-      "mean_prediction": 0.281295667066597,
+      "mean_prediction": 0.2812956670665969,
       "roc_auc": 0.6063264248446771
     },
     "men": {
@@ -109,7 +127,7 @@
     "age 60+": {
       "rows": 3772,
       "no_show_rate": 0.18345705196182396,
-      "mean_prediction": 0.20855436117400528,
+      "mean_prediction": 0.20855436117400533,
       "roc_auc": 0.5660561800915846
     },
     "on welfare": {

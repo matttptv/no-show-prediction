@@ -1,4 +1,5 @@
 """Create the figures used in the README.  Run: python -m noshow.plots"""
+
 from __future__ import annotations
 
 import json
@@ -33,7 +34,9 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     df = load()
 
-    wait = pd.cut(df["lead_days"], [-1, 0, 2, 7, 14, 30, 10_000], labels=["same day", "1-2 days", *WAIT_NAMES])
+    wait = pd.cut(
+        df["lead_days"], [-1, 0, 2, 7, 14, 30, 10_000], labels=["same day", "1-2 days", *WAIT_NAMES]
+    )
     fig, ax = plt.subplots(figsize=(8, 4))
     rate = df.groupby(wait, observed=True)["no_show"].mean()
     bars(ax, rate.index, rate.values, color=BLUE)
@@ -46,7 +49,11 @@ def main() -> None:
     bars(a, ["No SMS", "SMS"], raw.values, color=[LIGHT, BLUE])
     style(a, "All visits: SMS looks harmful")
     late = df[df["lead_days"] > 2]
-    table = late.groupby([pd.cut(late["lead_days"], WAITS, labels=WAIT_NAMES), "sms"], observed=True)["no_show"].mean().unstack()
+    table = (
+        late.groupby([pd.cut(late["lead_days"], WAITS, labels=WAIT_NAMES), "sms"], observed=True)["no_show"]
+        .mean()
+        .unstack()
+    )
     x = np.arange(len(table))
     bars(b, x - 0.2, table[0].values, width=0.38, color=LIGHT, label="No SMS")
     bars(b, x + 0.2, table[1].values, width=0.38, color=BLUE, label="SMS")
@@ -66,9 +73,13 @@ def main() -> None:
     a.set(xlabel="Predicted risk", ylabel="Observed no-show rate")
     a.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
     style(a, "Calibration on the test week")
-    names = {"random calls": "Random", "longest wait first (rule)": "Longest wait first"}
+    names = {
+        "random calls": "Random",
+        "longest wait first (rule)": "Longest\nwait",
+        "most past no-shows first (rule)": "Past\nno-shows",
+    }
     rows = [(names.get(k, "Model"), v["precision"]) for k, v in test.items()][::-1]
-    bars(b, [r[0] for r in rows], [r[1] for r in rows], color=[LIGHT, LIGHT, BLUE])
+    bars(b, [r[0] for r in rows], [r[1] for r in rows], color=[LIGHT] * (len(rows) - 1) + [BLUE])
     b.set_ylim(0, 0.43)
     style(b, "Share of calls that reach a real no-show")
     fig.savefig(OUT / "results.png", dpi=150, bbox_inches="tight")

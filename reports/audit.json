@@ -1,0 +1,95 @@
+{
+  "over_time": [
+    {
+      "from": "2016-05-13",
+      "appointments": 8496,
+      "logistic regression": 0.6126788926279519,
+      "lightgbm": 0.6113219942103191,
+      "longest wait first (rule)": 0.5735015888225077,
+      "found by the model": 758,
+      "found by past no-shows (rule)": 647,
+      "gain over the rule": 0.1715610510046368
+    },
+    {
+      "from": "2016-05-18",
+      "appointments": 10771,
+      "logistic regression": 0.6158197147264557,
+      "lightgbm": 0.6225860681200831,
+      "longest wait first (rule)": 0.5697152387415965,
+      "found by the model": 896,
+      "found by past no-shows (rule)": 787,
+      "gain over the rule": 0.13850063532401524
+    },
+    {
+      "from": "2016-05-25",
+      "appointments": 11163,
+      "logistic regression": 0.604685504870017,
+      "lightgbm": 0.6029374105413601,
+      "longest wait first (rule)": 0.5405414520385027,
+      "found by the model": 839,
+      "found by past no-shows (rule)": 768,
+      "gain over the rule": 0.09244791666666674
+    },
+    {
+      "from": "2016-06-02",
+      "appointments": 14409,
+      "logistic regression": 0.6080199755470497,
+      "lightgbm": 0.6101292632829026,
+      "longest wait first (rule)": 0.5521456274124489,
+      "found by the model": 1097,
+      "found by past no-shows (rule)": 925,
+      "gain over the rule": 0.18594594594594605
+    }
+  ],
+  "one_call_per_patient_and_day": {
+    "model": {
+      "called": 3310,
+      "no_shows_reached": 1260,
+      "precision": 0.3806646525679758,
+      "recall": 0.2915316982878297,
+      "lift": 1.4575704153973696
+    },
+    "longest wait first (rule)": {
+      "called": 3310,
+      "no_shows_reached": 1006,
+      "precision": 0.3039274924471299,
+      "recall": 0.23276260990282277,
+      "lift": 1.1637427284839317
+    }
+  },
+  "calls_split_by_day": {
+    "called": 3469,
+    "no_shows_reached": 1277,
+    "precision": 0.3681176131449986
+  },
+  "interval_by_patient": {
+    "roc_auc": [
+      0.5942092934337353,
+      0.6155932204500932
+    ],
+    "precision": [
+      0.35456690346635555,
+      0.39220376823720465
+    ]
+  },
+  "personal_data": {
+    "all features": {
+      "called": 2134,
+      "no_shows_reached": 845,
+      "precision": 0.3959700093720712,
+      "recall": 0.2827032452325192,
+      "lift": 1.4136487019101278
+    },
+    "without sex and health": {
+      "called": 2134,
+      "no_shows_reached": 844,
+      "precision": 0.39550140581068416,
+      "recall": 0.2823686851789896,
+      "lift": 1.4119757448664472
+    }
+  },
+  "patients_without_history": {
+    "before_test": 0.6460549685972204,
+    "test": 0.39709443099273606
+  }
+}

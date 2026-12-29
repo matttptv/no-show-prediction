@@ -4,6 +4,7 @@ Run:  python -m noshow.train --db --track     features from PostgreSQL, run reco
       python -m noshow.train                  features from pandas, nothing recorded
       python -m noshow.train --db --track --c 0.1      try another regularisation strength
 """
+
 from __future__ import annotations
 
 import argparse
@@ -100,12 +101,22 @@ def get_table(use_db: bool) -> pd.DataFrame:
         return read_features(conn)
 
 
+def simple_rules(df) -> dict:
+    """Baselines a clinic could use without a model."""
+    rules = {
+        "longest wait first (rule)": df["lead_days"] / 200,
+        "most past no-shows first (rule)": df["past_rate"],
+    }
+    results = {name: score(df[TARGET], order) for name, order in rules.items()}
+    for result in results.values():
+        result.pop("brier")  # a rule gives an order, not a probability
+    return results
+
+
 def compare(train, valid, c: float) -> dict:
     """Score every candidate on validation data."""
     y = valid[TARGET]
-    rule = score(y, valid["lead_days"] / 200)
-    rule.pop("brier")  # the rule gives an order, not a probability
-    results = {"longest wait first (rule)": rule}
+    results = simple_rules(valid)
     for name, model, columns in (
         ("logistic regression", logistic(c), FEATURES),
         ("lightgbm", boosting(), FEATURES),
@@ -117,7 +128,7 @@ def compare(train, valid, c: float) -> dict:
 
 
 def by_group(test, p) -> dict:
-    """Does the model work equally well for everyone?"""
+    """Scores by sex, age and welfare status."""
     groups = {
         "women": test["sex"] == "F",
         "men": test["sex"] == "M",
@@ -139,10 +150,10 @@ def by_group(test, p) -> dict:
 
 
 def show(title: str, results: dict) -> None:
-    print(f"\n{title}\n{'':30} {'ROC AUC':>8} {'PR AUC':>8} {'reached':>8}")
+    print(f"\n{title}\n{'':32} {'ROC AUC':>8} {'PR AUC':>8} {'reached':>8}")
     for name, s in results.items():
         if "roc_auc" in s:
-            print(f"{name:30} {s['roc_auc']:8.3f} {s['pr_auc']:8.3f} {s['no_shows_reached']:8}")
+            print(f"{name:32} {s['roc_auc']:8.3f} {s['pr_auc']:8.3f} {s['no_shows_reached']:8}")
 
 
 def main() -> None:
@@ -156,50 +167,58 @@ def main() -> None:
     train, valid, test = split(df)
     parts = {"train": train, "valid": valid, "test": test}
 
-    # 1. Choose the model on validation data.
+    # choose on validation
     results = compare(train, valid, args.c)
     best = max(("logistic regression", "lightgbm"), key=lambda m: results[m]["pr_auc"])
 
-    # 2. Refit on everything before June and test once.
+    # refit on everything before June, then score the test week
     past = pd.concat([train, valid])
-    model = (logistic(args.c) if best == "logistic regression" else boosting()).fit(past[FEATURES], past[TARGET])
+    model = (logistic(args.c) if best == "logistic regression" else boosting()).fit(
+        past[FEATURES], past[TARGET]
+    )
     p = model.predict_proba(test[FEATURES])[:, 1]
-    rule = score(test[TARGET], test["lead_days"] / 200)
-    rule.pop("brier")
     report = {
         "rows": {k: len(v) for k, v in parts.items()},
         "no_show_rate": {k: float(v[TARGET].mean()) for k, v in parts.items()},
         "validation": results,
         "chosen_model": best,
         "test": {
-            best: {**score(test[TARGET], p), "roc_auc_95ci": auc_interval(test[TARGET], p), "mean_prediction": float(p.mean())},
-            "longest wait first (rule)": rule,
+            best: {
+                **score(test[TARGET], p),
+                "roc_auc_95ci": auc_interval(test[TARGET], p),
+                "mean_prediction": float(p.mean()),
+            },
+            **simple_rules(test),
             "random calls": {"precision": float(test[TARGET].mean()), "recall": CAPACITY},
         },
         "groups": by_group(test, p),
     }
     show("Validation (used to choose)", results)
-    show("Test week (used once)", report["test"])
+    show("Test week (never used to choose)", report["test"])
 
-    # 3. Record the run. Only a better model replaces the one in use.
     promoted = True
     if args.track:
         from . import tracking
 
         tracking.start()
         tags = {"data": "postgresql" if args.db else "csv"}
-        params = {"longest wait first (rule)": {}, "logistic regression": {"C": args.c}}
+        params = {**{name: {} for name in results if "(rule)" in name}, "logistic regression": {"C": args.c}}
         for name, scores in results.items():
             tracking.log_candidate(name, params.get(name, boosting().get_params()), scores, tags)
         chosen = params.get(best, boosting().get_params())
-        version, promoted = tracking.log_final(best, model, past[FEATURES].head(5), chosen, results[best], report["test"][best], tags)
-        print(f"\nMLflow: saved as version {version}.", "It is the new champion." if promoted else "The champion did not change.")
+        version, promoted = tracking.log_final(
+            best, model, past[FEATURES].head(5), chosen, results[best], report["test"][best], tags
+        )
+        print(
+            f"\nMLflow: saved as version {version}.",
+            "It is the new champion." if promoted else "The champion did not change.",
+        )
 
     if promoted:
         (ROOT / "models").mkdir(exist_ok=True)
         joblib.dump(model, ROOT / "models" / "model.joblib", compress=3)
         (ROOT / "reports" / "metrics.json").write_text(json.dumps(report, indent=2))
-        # The demo file has no patient or appointment identifiers.
+        # demo data for the dashboard, without patient or appointment ids
         demo = test[["day", *FEATURES, TARGET]].assign(risk=p.round(4))
         demo.to_csv(ROOT / "data" / "demo" / "test_week.csv", index=False)
 
