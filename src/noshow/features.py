@@ -1,4 +1,5 @@
 """Feature engineering. Everything here is known the evening before the visit."""
+
 from __future__ import annotations
 
 import pandas as pd
@@ -40,6 +41,29 @@ def add_history(df: pd.DataFrame) -> pd.DataFrame:
         daily["past_visits"] + PRIOR_WEIGHT
     )
     return df.merge(daily.drop(columns="missed"), on=["patient_id", "day"], how="left")
+
+
+def from_booking(df: pd.DataFrame) -> pd.DataFrame:
+    """Turn a list of bookings that already carry the patient's history into model features.
+
+    Used by the dashboard and the API. Columns that are not sent get a typical value.
+    """
+    booked, day = (
+        pd.to_datetime(df["booked_on"], errors="coerce"),
+        pd.to_datetime(df["appointment_on"], errors="coerce"),
+    )
+    out = pd.DataFrame(0.0, index=df.index, columns=FEATURES)
+    out["booked_hour"], out["visits_same_day"] = 10, 1
+    for column in ("age", "sms", "past_visits", "past_no_shows", "hypertension", "diabetes", "disability"):
+        if column in df:
+            out[column] = pd.to_numeric(df[column], errors="coerce")
+    out["lead_days"] = (day - booked).dt.days
+    out["weekday"] = day.dt.day_of_week
+    out["is_female"] = (df["sex"].astype(str).str.upper().str[0] == "F").astype(int)
+    out["past_rate"] = (out["past_no_shows"] + PRIOR_RATE * PRIOR_WEIGHT) / (
+        out["past_visits"] + PRIOR_WEIGHT
+    )
+    return out
 
 
 def build(df: pd.DataFrame) -> pd.DataFrame:
