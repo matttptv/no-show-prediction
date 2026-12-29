@@ -1,5 +1,7 @@
 # Medical no-show prediction
 
+**[Open the live dashboard](https://medical-no-show.streamlit.app)**
+
 One in five patients in this dataset missed their appointment. A clinic cannot call everyone to confirm, so which patients should it call first?
 
 I used 110,527 real appointments from public clinics in Vitória, Brazil, to build a model that puts the riskiest patients at the top of the call list.
